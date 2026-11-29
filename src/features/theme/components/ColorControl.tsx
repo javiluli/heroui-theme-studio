@@ -1,4 +1,4 @@
-import { memo, useState, type CSSProperties } from "react";
+import { memo, useRef, useState, type CSSProperties } from "react";
 import {
   Button,
   ColorArea,
@@ -11,16 +11,14 @@ import {
   parseColor,
   type Color,
 } from "@heroui/react";
-import { RotateCcw, Shuffle } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import type { ColorToken } from "../model";
 import { readColorHex } from "../conversion";
 import { TOKEN_DESCRIPTIONS } from "../token-descriptions";
-import { EditorTokenTarget } from "./EditorTokenTarget";
 
 interface ColorControlProps {
   token: ColorToken;
   value?: string;
-  highlighted?: boolean;
   onChange: (token: ColorToken, color?: string) => void;
 }
 
@@ -33,62 +31,51 @@ function pickerHex(color: Color): string {
 export const ColorControl = memo(function ColorControl({
   token,
   value,
-  highlighted,
   onChange,
 }: ColorControlProps) {
   const [pickerColor, setPickerColor] = useState(() => parseColor("#000000").toFormat("hsb"));
-  const [originalHex, setOriginalHex] = useState("#000000");
+  const lastColor = useRef("#000000");
   const [overlayBackground, setOverlayBackground] = useState<string>();
   const openPicker = () => {
     const color = getComputedStyle(document.documentElement).getPropertyValue(`--${token}`).trim();
     const hex = readColorHex(color);
-    setOriginalHex(hex);
+    lastColor.current = hex;
     setPickerColor(parseColor(hex).toFormat("hsb"));
     if (token === "overlay") setOverlayBackground(color);
   };
 
   const commitColor = (next: Color) => {
+    setPickerColor(next.toFormat("hsb"));
     const hex = pickerHex(next);
-    if (hex !== originalHex) {
-      setOriginalHex(hex);
+    if (hex !== lastColor.current) {
+      lastColor.current = hex;
       onChange(token, hex);
     }
   };
 
   const applyRgbColor = (next: Color) => {
-    const adjusted = next.withChannelValue("alpha", pickerColor.getChannelValue("alpha")).toFormat("hsb");
-    setPickerColor(adjusted);
-    commitColor(adjusted);
-  };
-
-  const shuffleColor = () => {
-    const hue = Math.floor(Math.random() * 360);
-    const saturation = 50 + Math.floor(Math.random() * 50);
-    const lightness = 40 + Math.floor(Math.random() * 30);
-    applyRgbColor(parseColor(`hsl(${hue}, ${saturation}%, ${lightness}%)`));
+    commitColor(next.withChannelValue("alpha", pickerColor.getChannelValue("alpha")));
   };
 
   return (
-    <EditorTokenTarget
-      variable={`--${token}`}
-      highlighted={highlighted}
-      className="min-w-0 rounded-(--field-radius) border border-separator bg-surface text-surface-foreground focus-within:border-focus"
+    <div className="min-w-0 rounded-(--field-radius) border border-separator bg-surface text-surface-foreground focus-within:border-focus"
     >
       <ColorPicker
         value={pickerColor}
-        onChange={(color) => setPickerColor(color.toFormat("hsb"))}
+        onChange={commitColor}
       >
         <ColorPicker.Trigger
           className="w-full min-w-0"
           aria-label={`Edit color for --${token}`}
           onPress={openPicker}
         >
-          <span className="flex min-h-12 w-full min-w-0 items-center gap-2 p-2 text-left">
+          <span className="flex min-h-12 w-full min-w-0 items-center gap-1.5 p-1.5 text-left">
             <span className="shrink-0 rounded-md ring-1 ring-foreground/20" aria-hidden="true">
               <ColorSwatch
+                className="max-[22rem]:size-5"
                 color={pickerColor}
                 shape="square"
-                size="md"
+                size="sm"
                 style={{ "--color-swatch-current": `var(--${token})` } as CSSProperties}
               />
             </span>
@@ -99,6 +86,7 @@ export const ColorControl = memo(function ColorControl({
         </ColorPicker.Trigger>
 
         <ColorPicker.Popover
+          className="scrollbar-thin"
           placement="bottom end"
           style={token === "overlay" ? {
             "--overlay": overlayBackground,
@@ -111,28 +99,18 @@ export const ColorControl = memo(function ColorControl({
               </code>
               <ColorArea
                 aria-label="Saturation and brightness"
-                className="max-w-full"
+                className="h-32 max-w-full sm:h-auto"
                 colorSpace="hsb"
                 xChannel="saturation"
                 yChannel="brightness"
-                onChangeEnd={commitColor}
               >
                 <ColorArea.Thumb />
               </ColorArea>
-              <div className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <ColorSlider aria-label="Hue" channel="hue" colorSpace="hsb" onChangeEnd={commitColor}>
-                    <ColorSlider.Track>
-                      <ColorSlider.Thumb />
-                    </ColorSlider.Track>
-                  </ColorSlider>
-                </div>
-                <Button isIconOnly size="sm" variant="tertiary" aria-label="Shuffle color" onPress={shuffleColor}>
-                  <Shuffle size={16} aria-hidden="true" />
-                </Button>
-              </div>
+              <ColorSlider aria-label="Hue" channel="hue" colorSpace="hsb">
+                <ColorSlider.Track><ColorSlider.Thumb /></ColorSlider.Track>
+              </ColorSlider>
               {(token === "field-border" || token === "backdrop" || token === "scrollbar-thumb") && (
-                <ColorSlider channel="alpha" onChangeEnd={commitColor}>
+                <ColorSlider channel="alpha">
                   <Label>Alpha</Label>
                   <ColorSlider.Output />
                   <ColorSlider.Track>
@@ -161,6 +139,6 @@ export const ColorControl = memo(function ColorControl({
           </Popover.Dialog>
         </ColorPicker.Popover>
       </ColorPicker>
-    </EditorTokenTarget>
+    </div>
   );
 });

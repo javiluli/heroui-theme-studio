@@ -29,10 +29,6 @@ export const templates = [
 ] as const satisfies readonly ThemeTemplate[];
 
 export type PresetId = (typeof templates)[number]['name'];
-export const PRESET_LABELS: Record<PresetId, string> = Object.fromEntries(
-  templates.map((template) => [template.name, template.label]),
-) as Record<PresetId, string>;
-
 export function createPreset(id: PresetId = "default"): ThemeConfig {
   if (id === "default") return DEFAULT_THEME;
   const template: ThemeTemplate = templates.find((entry) => entry.name === id)!;

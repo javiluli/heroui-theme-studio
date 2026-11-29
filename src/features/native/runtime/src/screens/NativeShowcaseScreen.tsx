@@ -12,24 +12,16 @@ const destinations = [
 
 export function NativeShowcaseScreen() {
   const [tab, setTab] = useState("home");
-  const [visitedApp, setVisitedApp] = useState(false);
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
-      <Tabs className="min-h-0 flex-1" value={tab} onValueChange={(next) => {
-        if (next === "app") setVisitedApp(true);
-        setTab(next);
-      }}>
-        <Tabs.Content value="home" forceMount aria-hidden={tab !== "home"}
-          className={tab === "home" ? "min-h-0 flex-1" : "hidden"}>
+      <Tabs className="min-h-0 flex-1" value={tab} onValueChange={setTab}>
+        <Tabs.Content value="home" className="min-h-0 flex-1">
           <NativeCollageScreen />
         </Tabs.Content>
-        {visitedApp && (
-          <Tabs.Content value="app" forceMount aria-hidden={tab !== "app"}
-            className={tab === "app" ? "min-h-0 flex-1" : "hidden"}>
-            <NativeAppScreen />
-          </Tabs.Content>
-        )}
+        <Tabs.Content value="app" className="min-h-0 flex-1">
+          <NativeAppScreen />
+        </Tabs.Content>
         <View className="border-t border-separator bg-surface px-2 py-2">
           <Tabs.List className="w-full" accessibilityLabel="Preview navigation">
             <Tabs.Indicator />

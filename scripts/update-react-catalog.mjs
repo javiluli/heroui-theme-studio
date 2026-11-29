@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
+import { THEME_TOKENS } from "../src/features/theme/model.ts";
 
 const require = createRequire(import.meta.url);
 const docs = ".heroui-docs/react/components";
-const description = readFileSync("src/features/theme/token-descriptions.ts", "utf8");
-const editable = new Set([...description.matchAll(/^  "(--[^"]+)":/gm)].map((match) => match[1]));
+const editable = new Set(THEME_TOKENS.map((token) => "--" + token));
 const styles = join(dirname(require.resolve("@heroui/styles/themes/default/variables.css")), "../..");
 const readStyle = (file) => readFileSync(join(styles, file), "utf8")
   .replace(/\/\*[\s\S]*?\*\//g, "");
@@ -31,7 +31,7 @@ for (const match of utilities.matchAll(/@utility\s+([\w-]+)\s*\{/g)) {
   assert.equal(depth, 0, `Unclosed CSS utility ${match[1]}`);
   rules.set(match[1], utilities.slice(start, end - 1));
 }
-// Styles of native slots actually composed by these gallery examples.
+// Related styles of slots used by compound components.
 const slots = {
   "avatar-group": ["avatar.css"],
   "button-group": ["button.css"],
@@ -88,24 +88,25 @@ const catalog = readdirSync(docs, { recursive: true })
     assert(name, `Missing HeroUI title in ${file}`);
     const style = /^  styles: (.+)$/m.exec(mdx)?.[1].trim();
     const slug = basename(file, ".mdx");
-    const related = slots[slug] ?? [];
-    const refs = [style, ...related].filter(Boolean).flatMap((file) => componentRefs(readStyle(`components/${file}`)));
-    return [slug, { name, style, related, tokens: [...new Set(refs.flatMap((ref) => editableRefs(ref)))].sort() }];
+    const refs = [style, ...(slots[slug] ?? [])].filter(Boolean).flatMap((file) => componentRefs(readStyle(`components/${file}`)));
+    return [slug, { name, tokens: [...new Set(refs.flatMap((ref) => editableRefs(ref)))].sort() }];
   })
   .sort(([, a], [, b]) => a.name.localeCompare(b.name, "en"));
 
 assert.equal(new Set(catalog.map(([slug]) => slug)).size, catalog.length, "Duplicate HeroUI component docs");
 assert(editable.has("--accent") && editable.has("--font-sans"), "Unable to read editable tokens");
 
-const lines = catalog.map(([slug, { name, style, related, tokens }]) =>
-  `  "${slug}": { name: "${name}", ${style ? `style: "${style}", ` : ""}${related.length ? `related: ${JSON.stringify(related)}, ` : ""}tokens: ${JSON.stringify(tokens)} },`);
-writeFileSync("src/features/playground/inspection/react-component-sources.ts", [
+const lines = catalog.map(([slug, { name, tokens }]) =>
+  `  "${slug}": { name: "${name}", tokens: ${JSON.stringify(tokens)} },`);
+writeFileSync("src/pages/components/inspection/react-component-sources.ts", [
   "// Generated from official HeroUI React MDX and installed @heroui/styles.",
   "// Refresh the docs with heroui agents-md, then run node scripts/update-react-catalog.mjs.",
-  'import type { EditableThemeVariable } from "../../theme/token-descriptions";',
+  'import type { EditableThemeVariable } from "../../../features/theme/token-descriptions";',
   "",
   "export const REACT_COMPONENT_SOURCES = {",
   ...lines,
-  "} as const satisfies Record<string, { name: string; style?: string; related?: readonly string[]; tokens: readonly EditableThemeVariable[] }>;",
+  "} as const satisfies Record<string, { name: string; tokens: readonly EditableThemeVariable[] }>;",
+  "",
+  "export type ReactComponentSlug = keyof typeof REACT_COMPONENT_SOURCES;",
   "",
 ].join("\n"));

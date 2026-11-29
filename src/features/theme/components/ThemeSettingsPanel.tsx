@@ -9,8 +9,6 @@ import {
   type ThemeToken,
 } from "../model";
 import { FONT_STACKS } from "../typography";
-import type { EditableThemeVariable } from "../token-descriptions";
-import { EditorTokenTarget } from "./EditorTokenTarget";
 
 const lengths = Object.keys(LENGTH_TOKENS) as LengthToken[];
 const fonts = [
@@ -23,17 +21,14 @@ const fonts = [
 export function ThemeSettingsPanel({
   overrides,
   mode,
-  highlightedVariable,
   onToken,
 }: {
   overrides: ThemeOverrides;
   mode: ThemeMode;
-  highlightedVariable: EditableThemeVariable | null;
   onToken: (token: ThemeToken, value?: string) => void;
 }) {
-  const [pixels, setPixels] = useState<Partial<Record<LengthToken, number>>>(
-    {},
-  );
+  const [pixels, setPixels] = useState<Partial<Record<LengthToken, number>>>({});
+  const lengthOverrides = JSON.stringify(lengths.map((token) => overrides[token]));
   useEffect(() => {
     // A computed font size resolves CSS lengths without layout rounding.
     const probe = document.createElement("span");
@@ -50,15 +45,16 @@ export function ThemeSettingsPanel({
       ),
     );
     probe.remove();
-  }, [mode, overrides]);
+  }, [mode, lengthOverrides]);
 
   const font = overrides["font-sans"];
   const selectedFont = fonts.find(({ id }) => FONT_STACKS[id] === font);
   const reset = (token: ThemeToken) => (
     <Button
-      size="sm"
+      size="md"
       isIconOnly
       variant="ghost"
+      className={overrides[token] === undefined ? "invisible" : undefined}
       aria-label={`Reset --${token}`}
       isDisabled={overrides[token] === undefined}
       onPress={() => onToken(token)}
@@ -73,16 +69,12 @@ export function ThemeSettingsPanel({
         Radii, borders and typography
       </h3>
       <div className="@container/lengths">
-        <div className="grid items-start gap-2 @min-[18rem]/lengths:grid-cols-2">
+        <div className="grid items-start gap-2 @min-[24rem]/lengths:grid-cols-2">
           {lengths.map((token) => (
-            <EditorTokenTarget
-              key={token}
-              variable={`--${token}`}
-              highlighted={highlightedVariable === `--${token}`}
-              className="min-w-0"
-            >
+            <div key={token} className="flex min-w-0 items-end gap-1">
               <NumberField
-                fullWidth
+                className="min-w-0 flex-1"
+                variant="secondary"
                 value={pixels[token] ?? NaN}
                 minValue={0}
                 maxValue={Math.max(LENGTH_TOKENS[token], pixels[token] || 0)}
@@ -103,17 +95,12 @@ export function ThemeSettingsPanel({
                   <NumberField.IncrementButton />
                 </NumberField.Group>
               </NumberField>
-              {overrides[token] !== undefined && (
-                <div className="flex justify-end">{reset(token)}</div>
-              )}
-            </EditorTokenTarget>
+              {reset(token)}
+            </div>
           ))}
         </div>
       </div>
-      <EditorTokenTarget
-        variable="--font-sans"
-        highlighted={highlightedVariable === "--font-sans"}
-      >
+      <div>
         <div className="flex min-w-0 items-end gap-1">
           <div className="min-w-0 flex-1">
             <Select
@@ -146,7 +133,7 @@ export function ThemeSettingsPanel({
           </div>
           {reset("font-sans")}
         </div>
-      </EditorTokenTarget>
+      </div>
     </section>
   );
 }

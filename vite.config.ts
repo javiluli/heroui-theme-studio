@@ -39,10 +39,4 @@ function searchMetadata(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), searchMetadata()],
-  // WebLLM is an ESM package loaded lazily by the AI panel. Exclude it from
-  // Vite's dev dependency pre-bundle to avoid stale /node_modules/.vite/deps/
-  // URLs after dependency optimization/restarts. The production build is unchanged.
-  optimizeDeps: {
-    exclude: ['@mlc-ai/web-llm'],
-  },
 });

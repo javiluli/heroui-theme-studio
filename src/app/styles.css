@@ -1,2 +1,106 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+
+@theme {
+  --container-studio: 112rem;
+}
+
+.studio-nav a:focus-visible,
+.component-index :is(a, summary):focus-visible,
+.catalog-main summary:focus-visible,
+#main-content:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.studio-scrollbar {
+  scrollbar-gutter: stable;
+}
+
+.studio-scrollbar:not(:hover) {
+  scrollbar-color: transparent transparent;
+}
+
+.catalog-main :is(h2, section)[id],
+#main-content {
+  scroll-margin-top: 1rem;
+}
+
+.example-settings-content {
+  translate: 100% 0;
+  transition: translate 180ms var(--ease-out);
+}
+
+.example-settings[data-open] > .example-settings-content {
+  translate: 0;
+}
+
+@container example (min-width: 36rem) {
+  .example-stage:has(> .example-settings) {
+    --settings-width: 12rem;
+    grid-template-columns: minmax(0, 1fr) 0rem;
+    column-gap: 0;
+    transition:
+      grid-template-columns 180ms var(--ease-out),
+      column-gap 180ms var(--ease-out);
+  }
+
+  .example-stage:has(> .example-settings[data-open]) {
+    grid-template-columns: minmax(0, 1fr) var(--settings-width);
+    column-gap: 0.75rem;
+  }
+
+  .example-stage:has(> .example-settings) > .example-preview {
+    grid-area: 2 / 1;
+  }
+
+  .example-stage > .example-settings {
+    grid-area: 2 / 2;
+  }
+
+  .example-settings > .example-settings-content {
+    inline-size: var(--settings-width);
+    padding: 0.5rem;
+    translate: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .example-stage:has(> .example-settings),
+  .example-settings-content {
+    transition: none;
+  }
+}
+
+@container (min-width: 48rem) {
+  .studio-grid {
+    grid-template-columns: 20rem minmax(0, 1fr);
+  }
+}
+
+@container (48rem <= width < 72rem) {
+  .catalog-grid {
+    row-gap: 0.75rem;
+  }
+
+  .catalog-grid > .theme-editor {
+    grid-row: 1 / 3;
+  }
+}
+
+@container (min-width: 72rem) {
+  .catalog-grid {
+    grid-auto-columns: 13rem;
+  }
+
+  .catalog-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .component-index {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

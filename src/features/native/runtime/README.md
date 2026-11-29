@@ -1,6 +1,6 @@
 # HeroUI Native preview
 
-The `?view=native` preview runs `heroui-native` with Expo Web and React Native Web in a same-origin iframe. **Home** adapts the web Collage examples to the phone. **App** shows Dayplan, a sample task app with a form, cards, and working navigation. The App menu opens the searchable **Component library** for individual examples.
+The `?view=native` preview runs `heroui-native` with Expo Web and React Native Web in a same-origin iframe. **Home** groups Native examples on one screen. **App** shows Dayplan, a sample task app with a form, cards, and working navigation. The App menu opens the searchable **Component library** for individual examples.
 
 Run `npm install` and `npm run dev` from the repository root. The dev and production builds export the preview to `public/native-runtime/`. If you edit the preview while Vite is running, run `npm run native:build` and click **Reload preview**.
 

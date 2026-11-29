@@ -1,0 +1,47 @@
+.control-segment {
+  isolation: isolate;
+  padding: 2px;
+  border-radius: 1rem;
+  background: var(--default);
+}
+
+.control-segment-option {
+  --toggle-button-fg: var(--muted);
+  --toggle-button-bg-hover: transparent;
+  --toggle-button-bg-pressed: transparent;
+  --toggle-button-bg-selected: transparent;
+  --toggle-button-bg-selected-hover: transparent;
+  --toggle-button-bg-selected-pressed: transparent;
+  --toggle-button-fg-selected: var(--segment-foreground);
+
+  isolation: auto;
+  transform: none;
+  height: 1.75rem;
+  min-width: 0;
+  padding-inline: .25rem;
+  border-radius: .875rem;
+  font-size: .75rem;
+}
+
+.control-segment-option:hover {
+  --toggle-button-fg: var(--default-foreground);
+}
+
+.control-segment-indicator {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--segment);
+  pointer-events: none;
+  transition-property: translate, width, height;
+  transition-duration: 250ms;
+  transition-timing-function: var(--ease-out-fluid);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-segment-indicator { transition: none; }
+}
